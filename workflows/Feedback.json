@@ -1,0 +1,243 @@
+{
+  "name": "Feedback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "0af1ee27-cdd5-4ced-bfec-69120648bc8c",
+      "name": "Webhook",
+      "webhookId": "e12d02a4-5ea2-4196-80d5-09bc824b3047"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4927d514-cf68-44c4-a323-c10ce26c455c",
+              "leftValue": "={{ $json.body.data.key.fromMe }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c0cff309-dd02-4c21-9e16-70d9ef3fb010",
+              "leftValue": "={{ $json.body.data.message.conversation || $json.body.data.message.extendedTextMessage.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b9267c89-58e9-4fd0-bb85-cc21f96c62fa",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18efc72f-f450-40b5-b7cf-26575878fc5e",
+              "name": "telefone_formatado",
+              "value": "={{ $json.body.data.key.remoteJid.replace('@s.whatsapp.net', '').slice(2) }}",
+              "type": "string"
+            },
+            {
+              "id": "51460ab5-f1fb-4f45-84fd-832e74e12f76",
+              "name": "mensagem_text",
+              "value": "={{ $json.body.data.message.conversation || $json.body.data.message.extendedTextMessage.text || \"Mídia/Áudio Enviado\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7ccb0624-c084-4165-ad07-67ccf642b0a2",
+              "name": "data_hora",
+              "value": "={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "a71190ed-bea2-475c-a240-b479e237d6f0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1BN09RVX6bZ1MUPGqqLfYw9mqpRUajSE4bbeH3ril8eY",
+          "mode": "list",
+          "cachedResultName": "Metas ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BN09RVX6bZ1MUPGqqLfYw9mqpRUajSE4bbeH3ril8eY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 994962691,
+          "mode": "list",
+          "cachedResultName": "Feedback_Motoristas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1BN09RVX6bZ1MUPGqqLfYw9mqpRUajSE4bbeH3ril8eY/edit#gid=994962691"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data/Hora": "={{ $json.data_hora }}",
+            "Telefone": "={{ $json.telefone_formatado }}",
+            "Mensagem": "={{ $json.mensagem_text }}",
+            "Status": "Pendente"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data/Hora",
+              "displayName": "Data/Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensagem",
+              "displayName": "Mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        -16
+      ],
+      "id": "d4c2cc8e-a5eb-468f-af6e-4245da01b983",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6sHxRIJrU7a8Ry1J",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "7e1797be-b60e-4aaf-b98c-a66c188ea082",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2886a294591a6dc9346e86517be649b81e2c6664fe736122b561a7d682c7d85d"
+  },
+  "id": "OG46zCdTZ8r50c761Qefd",
+  "tags": []
+}
