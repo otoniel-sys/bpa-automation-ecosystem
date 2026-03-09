@@ -1,0 +1,291 @@
+{
+  "name": "Mensagem",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 11,
+              "triggerAtMinute": null
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -288
+      ],
+      "id": "bb206a24-3832-4354-8cb2-692abaa97477",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution_api:8080/message/sendText/dissobel01",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sua_chave_secreta_api"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"55{{ $json['Telefone'].toString().replace(/[^0-9]/g, '') }}\",\n  \"options\": {\n    \"delay\": 1200,\n    \"presence\": \"composing\"\n  },\n  \"text\": \"Olá, {{ $json['Nome'] }}! 🚛\\n\\nAqui estão seus resultados de ontem:\\n\\n📊 *Rating:* {{ $json['RATING'] }}\\n📉 *Dispersão:* {{ $json['DISPERÇÃO KMA'] }}\\n✅ *Check List:* {{ $json['CHECK LIST'] }}\\n🐝 *Apont. Bees:* {{ $json['APONT. BEES DEL.'] }}\\n🎯 *TR:* {{ $json['TR'] }}\\n💰 *Tendência:* {{ $json['TENDÊNCIA'] }}\\n\\n💬 *Dúvidas ou Comentários?*\\nSe tiver algum comentário sobre essas metas, pode responder abaixo. \\n\\nCaso não saiba do que se trata esta mensagem ou tenha uma dúvida específica, por favor, entre em contato com seu **gestor**.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        560,
+        -16
+      ],
+      "id": "5078a60f-ccda-45b2-a9cd-c3a4926f864f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRL8l1omRBfD36cLquXavz8tc_OAqh6ZCb7waJj6ma-zlmqGWjlVYpJEhZrX8hgWA7Ou-iI2kEhhDjU/pub?output=csv",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -288,
+        -16
+      ],
+      "id": "fffef5a4-ef1a-4578-ab29-7ae67c586b1e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "fbee21d4-2324-4846-ad4c-79b1593adc52",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "url": "http://evolution_api:8080/instance/fetchInstances",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sua_chave_secreta_api"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        288,
+        -400
+      ],
+      "id": "fb0b2c21-3b7b-4b1b-a63b-ff15fc49ae2f",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution_api:8080/message/sendText/dissobel01",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sua_chave_secreta_api"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"number\": \"5588996116484\",\n  \"text\": \"🤖 Teste de conexão: O robô está vivo!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        704,
+        -480
+      ],
+      "id": "d46818e6-0384-41f1-b4dc-ae3d599460cf",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "url": "http://evolution_api:8080/instance/connect/bot_update",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sua_chave_secreta_api"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        704,
+        -272
+      ],
+      "id": "36df29b2-545d-41eb-a2a7-5e3acbca936d",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c80b12f2-248c-4ac0-87c1-ae61c07df046",
+              "leftValue": "={{ $json.Telefone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        0
+      ],
+      "id": "bd55c225-44b9-4374-aa72-25ccef6df6c7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.floor(Math.random() * (90 - 40 + 1)) + 40 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        -16
+      ],
+      "id": "98628846-fee7-4cd9-bd80-da146ba9ce23",
+      "name": "Wait",
+      "webhookId": "87e1ad00-7710-4016-b157-633fdbc96def"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "8f45f1c1-a1db-4aaa-9e75-b77364fc5093",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2886a294591a6dc9346e86517be649b81e2c6664fe736122b561a7d682c7d85d"
+  },
+  "id": "0JzDW9yS8GJ_uCVIopL7h",
+  "tags": []
+}
