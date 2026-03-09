@@ -1,0 +1,76 @@
+version: '3.3'
+
+services:
+  # --- Evolution API v2.3.7 ---
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.7
+    container_name: evolution_api
+    restart: always
+    ports:
+      - "8080:8080"
+    # Memória turbinada (Obrigatório no Windows)
+    shm_size: '2gb'
+    environment:
+      # URL interna
+      - SERVER_URL=http://evolution-api:8080
+      - DOCKER_ENV=true
+      - AUTHENTICATION_API_KEY=sua_chave
+      
+      # Banco de Dados
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:evolution@postgres:5432/evolution
+      - DATABASE_CLIENT_NAME=evolution_exchange
+      
+      # MODO LITE (Sem Redis)
+      - RABBITMQ_ENABLED=false
+      - CACHE_REDIS_ENABLED=false
+      - CACHE_LOCAL_ENABLED=true
+      
+      # ARGUMENTOS DE NAVEGADOR (Vital para o seu Windows/WSL2)
+      - WA_BROWSER_ARGS=--no-sandbox --disable-setuid-sandbox --disable-gpu --disable-dev-shm-usage
+      
+      # Logs
+      - LOG_LEVEL=INFO
+
+      # ... (suas outras variáveis aqui) ...
+      
+      # --- CONFIGURAÇÃO GLOBAL DE WEBHOOK (FORÇADA) ---
+      - WEBHOOK_GLOBAL_ENABLED=true
+      - WEBHOOK_GLOBAL_URL=http://n8n:5678/webhook/whatsapp
+      - WEBHOOK_GLOBAL_WEBHOOK_BY_EVENTS=false
+      - WEBHOOK_EVENTS=MESSAGES_UPSERT,MESSAGES_UPDATE,CONNECTION_UPDATE
+    depends_on:
+      - postgres
+
+  # --- Banco de Dados ---
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=evolution
+      - POSTGRES_DB=evolution
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+
+# --- n8n ---
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: always
+    ports:
+      - "5678:5678"
+      
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      # --- NOVAS LINHAS ABAIXO ---
+      - N8N_HOST=192.168.0.42
+      - WEBHOOK_URL=http://192.168.0.42:5678/
+      # ---------------------------
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+    depends_on:
+      - evolution-api
